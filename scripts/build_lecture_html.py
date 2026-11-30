@@ -24,8 +24,14 @@ SECTIONS = [
     ("04-오케스트레이션.md", "s4", "Part 4", "오케스트레이션"),
     ("05-슬라이드-구성안.md", "a1", "부록 A", "슬라이드 구성안"),
     ("06-실습지.md", "a2", "부록 B", "수강생 실습지"),
+    ("../prompts/단독형/00-안내.md", "a3", "부록 C", "단독형 안내"),
+    ("../prompts/단독형/claude-프로젝트-지침.md", "a4", "부록 D", "Claude 단독형 지침"),
+    ("../prompts/단독형/chatgpt-프로젝트-지침.md", "a5", "부록 E", "ChatGPT 단독형 지침"),
+    ("../prompts/단독형/gemini-gem-지침.md", "a6", "부록 F", "Gemini 단독형 지침"),
+    ("../prompts/단독형/설교-플레이북.md", "a7", "부록 G", "설교 플레이북(공통)"),
+    ("../sermons/_profile/설교자-프로필.md", "a8", "부록 H", "설교자 프로필 양식"),
 ]
-ANCHOR = {name: sid for name, sid, *_ in SECTIONS}
+ANCHOR = {Path(name).name: sid for name, sid, *_ in SECTIONS}
 
 TIMELINE = [
     ("여는 말", 10, "open"), ("Part 1 비교", 20, "p1"), ("Part 2 6단계", 30, "p2"),
@@ -34,7 +40,7 @@ TIMELINE = [
 ]
 
 
-def fix_links(md_text: str) -> str:
+def fix_links(md_text: str, base: Path = LECTURE) -> str:
     def repl(m):
         label, target = m.group(1), m.group(2)
         if target.startswith(("http://", "https://", "#")):
@@ -42,7 +48,7 @@ def fix_links(md_text: str) -> str:
         name = Path(target.split("#")[0]).name
         if name in ANCHOR:
             return f"[{label}](#{ANCHOR[name]})"
-        path = (LECTURE / target).resolve()
+        path = (base / target).resolve()
         try:
             rel = path.relative_to(ROOT).as_posix()
         except ValueError:
@@ -51,14 +57,33 @@ def fix_links(md_text: str) -> str:
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl, md_text)
 
 
-def render(md_text: str) -> str:
-    md_text = fix_links(md_text)
+def render(md_text: str, base: Path = LECTURE) -> str:
+    md_text = fix_links(md_text, base)
     out = markdown.markdown(md_text, extensions=["tables", "fenced_code", "sane_lists", "nl2br"])
     # 첫 h1 은 섹션 헤더로 대체하므로 제거
     out = re.sub(r"^<h1>.*?</h1>\s*", "", out, count=1, flags=re.S)
     out = out.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
     out = out.replace("<pre>", '<pre><button class="copy" type="button">복사</button>')
     return out
+
+
+# 일부 브라우저가 한글 파일명 다운로드를 무시하므로 영문 파일명으로 저장
+DOWNLOADS = {
+    "설교-플레이북.md": "sermon-playbook.md",
+    "설교자-프로필.md": "preacher-profile.md",
+}
+
+
+def download_box(src: Path, text: str) -> str:
+    if src.name not in DOWNLOADS:
+        return ""
+    raw = html.escape(text)
+    out_name = DOWNLOADS[src.name]
+    return (
+        f'<div class="dl"><span>이 부록을 파일로 내려받아 프로젝트 지식·파일, Gem 참고 파일로 올리세요.</span>'
+        f'<button type="button" class="dl-btn" data-name="{out_name}">⬇ {out_name} 내려받기</button>'
+        f'<textarea hidden>{raw}</textarea></div>'
+    )
 
 
 def first_h1(md_text: str) -> str:
@@ -69,7 +94,8 @@ def first_h1(md_text: str) -> str:
 def build() -> None:
     toc, body = [], []
     for fname, sid, kicker, short in SECTIONS:
-        text = (LECTURE / fname).read_text(encoding="utf-8")
+        src = (LECTURE / fname).resolve()
+        text = src.read_text(encoding="utf-8")
         title = re.sub(r"^Part \d+\.\s*", "", first_h1(text))
         cls = "appendix" if sid.startswith("a") else "part"
         toc.append(f'<li><a href="#{sid}"><span>{html.escape(kicker)}</span>{html.escape(short)}</a></li>')
@@ -77,7 +103,8 @@ def build() -> None:
             f'<section id="{sid}" class="{cls}">'
             f'<header class="sec-head"><p class="kicker">{html.escape(kicker)}</p>'
             f'<h1>{html.escape(title)}</h1></header>'
-            f'<div class="prose">{render(text)}</div></section>'
+            f'{download_box(src, text)}'
+            f'<div class="prose">{render(text, src.parent)}</div></section>'
         )
 
     total = sum(m for _, m, _ in TIMELINE)
@@ -186,6 +213,10 @@ pre code {{ background: none; padding: 0; }}
 .copy {{ position: absolute; top: 8px; right: 8px; font: inherit; font-size: 12px; padding: 3px 10px;
   border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }}
 .copy.done {{ color: var(--gpt); }}
+.dl {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  margin: 0 0 24px; padding: 12px 16px; border: 1px dashed var(--accent); border-radius: 10px; background: var(--accent-soft); }}
+.dl-btn {{ font: inherit; font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: 0;
+  background: var(--accent); color: var(--bg); cursor: pointer; }}
 footer {{ margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }}
 @media (max-width: 860px) {{
   .layout {{ grid-template-columns: 1fr; padding: 0 16px; gap: 0; }}
@@ -202,7 +233,7 @@ footer {{ margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1p
 }}
 @media print {{
   :root {{ --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #ccc; --accent: #23305a; --accent-soft: #eef0f7; --code-bg: #f5f5f5; }}
-  nav.toc, .copy, .theme-btn {{ display: none !important; }}
+  nav.toc, .copy, .theme-btn, .dl {{ display: none !important; }}
   .layout {{ display: block; max-width: none; padding: 0; }}
   body {{ font-size: 11pt; }}
   section {{ break-before: page; margin-top: 0; }}
@@ -253,6 +284,15 @@ document.querySelectorAll("pre .copy").forEach(function (btn) {{
     if (navigator.clipboard && navigator.clipboard.writeText) {{
       navigator.clipboard.writeText(text).then(done, function () {{}});
     }}
+  }});
+}});
+document.querySelectorAll(".dl-btn").forEach(function (btn) {{
+  btn.addEventListener("click", function () {{
+    var text = btn.parentElement.querySelector("textarea").value;
+    var a = document.createElement("a");
+    a.href = "data:text/markdown;charset=utf-8," + encodeURIComponent(text);
+    a.download = btn.dataset.name;
+    document.body.appendChild(a); a.click(); a.remove();
   }});
 }});
 var root = document.documentElement;
