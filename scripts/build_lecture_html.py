@@ -14,7 +14,6 @@ import markdown
 ROOT = Path(__file__).resolve().parent.parent
 LECTURE = ROOT / "lecture"
 OUT = LECTURE / "강의안.html"
-REPO_URL = "https://github.com/hglee04261-lab/-/blob/claude/magical-carson-565iar/"
 
 SECTIONS = [
     ("00-강의안-2시간.md", "s0", "진행안", "전체 흐름"),
@@ -30,7 +29,24 @@ SECTIONS = [
     ("../prompts/단독형/gemini-gem-지침.md", "a6", "부록 F", "Gemini 단독형 지침"),
     ("../prompts/단독형/설교-플레이북.md", "a7", "부록 G", "설교 플레이북(공통)"),
     ("../sermons/_profile/설교자-프로필.md", "a8", "부록 H", "설교자 프로필 양식"),
+    ("../prompts/01-gemini.md", "b1", "부록 I", "프롬프트 카드: Gemini"),
+    ("../prompts/02-chatgpt.md", "b2", "부록 J", "프롬프트 카드: ChatGPT"),
+    ("../prompts/03-claude.md", "b3", "부록 K", "프롬프트 카드: Claude"),
+    ("../prompts/04-교차검증.md", "b4", "부록 L", "교차검증 프롬프트"),
+    ("../prompts/05-프로젝트-지침.md", "b5", "부록 M", "연동형: 3대장 프로젝트 지침"),
+    ("../prompts/08-클로드-프로젝트-지침.md", "b6", "부록 N", "연동형: Claude 프로젝트 지침"),
+    ("../prompts/07-무료-채팅-지휘자.md", "b7", "부록 O", "채팅 지휘자(한 번 써 보기)"),
+    ("../prompts/06-클로드코드-오케스트레이션-셋업.md", "b8", "부록 P", "Claude Code 셋업(유료)"),
+    ("../templates/핸드오프-패킷.md", "c1", "부록 Q", "인수인계서 양식"),
+    ("../templates/AI-사용기록.md", "c2", "부록 R", "AI 사용기록 양식"),
+    ("../templates/설교-브리프.md", "c3", "부록 S", "설교 브리프 양식"),
+    ("../templates/설교원고.md", "c4", "부록 T", "설교 원고 양식"),
+    ("../rubrics/최종점검-체크리스트.md", "c5", "부록 U", "최종 점검 체크리스트"),
+    ("../guidelines/윤리-신학-가드레일.md", "c6", "부록 V", "윤리·신학 가드레일"),
+    ("../examples/눅15-시연.md", "c7", "부록 W", "시연 예제: 누가복음 15장"),
 ]
+# 폴더 링크(prompts/, templates/)는 해당 부록 묶음의 첫 항목으로
+DIR_ANCHOR = {"prompts": "b1", "templates": "c1"}
 ANCHOR = {Path(name).name: sid for name, sid, *_ in SECTIONS}
 
 TIMELINE = [
@@ -48,12 +64,10 @@ def fix_links(md_text: str, base: Path = LECTURE) -> str:
         name = Path(target.split("#")[0]).name
         if name in ANCHOR:
             return f"[{label}](#{ANCHOR[name]})"
-        path = (base / target).resolve()
-        try:
-            rel = path.relative_to(ROOT).as_posix()
-        except ValueError:
-            return label
-        return f"[{label}]({REPO_URL}{rel})"
+        if name in DIR_ANCHOR:
+            return f"[{label}](#{DIR_ANCHOR[name]})"
+        # 강의안에 싣지 않은 파일은 외부(저장소) 링크 없이 글자만 남긴다
+        return label
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl, md_text)
 
 
@@ -71,6 +85,8 @@ def render(md_text: str, base: Path = LECTURE) -> str:
 DOWNLOADS = {
     "설교-플레이북.md": "sermon-playbook.md",
     "설교자-프로필.md": "preacher-profile.md",
+    "AI-사용기록.md": "ai-usage-log.md",
+    "설교-브리프.md": "sermon-brief.md",
 }
 
 
@@ -271,7 +287,7 @@ footer {{ margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1p
   <p class="tl-caption">막대 길이 = 시간 비율. 각 파트 상세는 아래 목차에서.</p>
 </div>
 {body}
-<footer>원본: 저장소 <code>lecture/</code> 폴더의 Markdown 문서 · <code>python3 scripts/build_lecture_html.py</code>로 다시 생성</footer>
+<footer>이 파일 하나에 강의안과 모든 부록이 들어 있으며, 외부 저장소 링크는 없습니다.</footer>
 </main>
 </div>
 <script>
