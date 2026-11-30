@@ -145,7 +145,8 @@ TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 설교 강의안</title>
-<meta name="description" content="서울신학대학교 설교대학원 2시간 특강 — Gemini·ChatGPT·Claude로 준비하는 설교">
+<meta name="author" content="이호균">
+<meta name="description" content="이호균 교수 · 서울신학대학교 설교대학원 2시간 특강 — Gemini·ChatGPT·Claude로 준비하는 설교">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
@@ -191,6 +192,8 @@ main {{ padding: 32px 0 80px; min-width: 0; }}
 .hero {{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 36px 36px 28px; }}
 .hero .kicker {{ margin: 0; color: var(--muted); font-size: 14px; }}
 .hero h1 {{ font-family: "Noto Serif KR", serif; font-size: clamp(28px, 4.5vw, 40px); line-height: 1.3; margin: 8px 0 12px; }}
+.hero .lecturer {{ margin: 0 0 14px; font-size: 17px; color: var(--muted); }}
+.hero .lecturer b {{ color: var(--ink); font-weight: 700; }}
 .hero .quote {{ font-family: "Noto Serif KR", serif; font-size: 18px; color: var(--accent); margin: 0 0 20px; }}
 .meta {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }}
 .meta li {{ background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; font-size: 14px; }}
@@ -272,6 +275,7 @@ footer {{ margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1p
 <div class="hero" id="top">
   <p class="kicker">서울신학대학교 설교대학원 특강</p>
   <h1>AI와 함께 준비하는 최고의 설교</h1>
+  <p class="lecturer">강사 <b>이호균 교수</b></p>
   <p class="quote">“AI는 서재를 넓혀 주지만, 강단에 대신 서 주지는 않는다.”</p>
   <ul class="meta">
     <li>대상: 현장 사역 목사·전도사</li><li>{total}분</li><li>이론 20 · 시연 50 · 실습 30</li><li>시연 본문: 누가복음 15:11–32</li>
@@ -287,7 +291,7 @@ footer {{ margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1p
   <p class="tl-caption">막대 길이 = 시간 비율. 각 파트 상세는 아래 목차에서.</p>
 </div>
 {body}
-<footer>이 파일 하나에 강의안과 모든 부록이 들어 있으며, 외부 저장소 링크는 없습니다.</footer>
+<footer>이호균 교수 특강 자료 · 서울신학대학교 설교대학원<br>이 파일 하나에 강의안과 모든 부록이 들어 있으며, 외부 저장소 링크는 없습니다.</footer>
 </main>
 </div>
 <script>
